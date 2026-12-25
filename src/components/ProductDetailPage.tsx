@@ -41,6 +41,7 @@ export default function ProductDetailPage({ product, related, loading, onBack, o
   const available = Math.max(0, detail.stock ?? product.stock ?? 0)
   const category = detail.category || product.category || 'Beauty'
   const image = detail.imageUrl || product.imageUrl || ''
+  const imageAlt = detail.imageAlt || detail.name
 
   return <main className="mx-auto max-w-[1280px] px-4 pb-20 pt-6 sm:px-8 lg:px-12">
     <nav aria-label="Breadcrumb" className="mb-7 flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-[.13em] text-stone-500">
@@ -52,8 +53,8 @@ export default function ProductDetailPage({ product, related, loading, onBack, o
     <button onClick={onBack} className="mb-5 inline-flex items-center gap-2 text-[10px] uppercase tracking-[.15em] text-stone-600 hover:text-ink"><ArrowLeft size={14}/> Back to products</button>
     <section className="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(340px,.85fr)] lg:gap-14">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_92px]">
-        <div className="aspect-square overflow-hidden bg-[#f2eee8] sm:order-2"><ProductPhoto src={image} alt={detail.name} unavailableLabel={image ? 'Photo unavailable' : 'No photo linked'} className="h-full w-full object-cover" /></div>
-        <div className="hidden flex-col gap-3 sm:order-1 sm:flex"><div className="aspect-square overflow-hidden bg-[#f2eee8]"><ProductPhoto src={image} alt={`${detail.name} product view`} unavailableLabel="Photo unavailable" className="h-full w-full object-cover" /></div></div>
+        <div className="aspect-square overflow-hidden bg-[#f2eee8] sm:order-2"><ProductPhoto src={image} alt={imageAlt} unavailableLabel={image ? 'Photo unavailable' : 'No photo linked'} className="h-full w-full object-cover" /></div>
+        <div className="hidden flex-col gap-3 sm:order-1 sm:flex"><div className="aspect-square overflow-hidden bg-[#f2eee8]"><ProductPhoto src={image} alt={`${imageAlt} product view`} unavailableLabel="Photo unavailable" className="h-full w-full object-cover" /></div></div>
       </div>
 
       <div className="flex flex-col py-1 lg:py-5">

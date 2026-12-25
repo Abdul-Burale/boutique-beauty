@@ -11,6 +11,7 @@ export type Product = {
   name: string
   slug: string
   imageUrl: string | null
+  imageAlt?: string | null
   tag: string | null
   category: string | null
   categorySlug: string | null
@@ -45,15 +46,17 @@ export type Customer = { id: number | string; email: string; firstName: string; 
 export type CustomerAddress = { id: number; recipientName: string; line1: string; line2: string | null; city: string; region: string | null; postalCode: string; countryCode: string; isDefault: boolean }
 export type CustomerOrder = { id: number; status: string; subtotalMinor: number; currency: string; createdAt: string }
 export type AdminProduct = {
-  id: number; variantId: number | null; brand: string; name: string; slug: string; description?: string | null
+  id: number; variantId: number | null; brand: string; name: string; slug: string; description?: string | null; imageAlt?: string | null
   ingredients?: string | null; imageUrl: string | null; tag: string | null; categoryId: number | null; active: boolean
   sku: string | null; optionName: string | null; optionValue: string | null; priceMinor: number | null; stock: number | null
 }
 export type AdminProductPage = { items: AdminProduct[]; page: number; size: number; total: number }
-export type AdminVariantWrite = { sku: string; optionName: string; optionValue: string; priceMinor: number; stock: number }
+export type AdminVariantWrite = { optionName: string; optionValue: string; priceMinor: number; stock: number }
 export type AdminOrder = { id: number; customerId: number; email: string; status: string; subtotalMinor: number; currency: string; createdAt: string }
 export type AdminProductWrite = { brand: string; name: string; slug: string; description: string; ingredients?: string; imageUrl: string; tag: string; categoryId: number | null }
 export type ProductImageUploadAuthorization = { bucket: string; path: string; contentType: string; signedUrl: string; token: string; publicUrl: string; expiresInSeconds: number }
+export type CatalogImportRow = { rowNumber: number; slug: string; name: string; description: string; pet: string; category: string; price: string; stock: string; weightGrams: string; badge: string; featured: string; imageUrl: string; imageAlt: string }
+export type CatalogImportResult = { rowNumber: number; status: 'success' | 'failure'; sku: string | null; productId: number | null; imageUrl: string | null; errors: { field: string; code: string; message: string }[] }
 
 async function request<T>(path: string, init: RequestInit = {}, authenticated = false): Promise<T> {
   const headers = new Headers(init.headers)
@@ -112,11 +115,12 @@ export const api = {
   updateContentPage: (id: number, body: ContentPageWrite) => request<ContentPage>(`/admin/content/pages/${id}`, { method: 'PUT', body: JSON.stringify(body) }, true),
   deleteContentPage: (id: number) => request<void>(`/admin/content/pages/${id}`, { method: 'DELETE' }, true),
   updateStorefrontContent: (body: { websiteUrl: string; customerEmail: string; postalAddress: string; footerHelpLinks: FooterHelpLink[] }) => request<StorefrontContent>('/admin/content/storefront', { method: 'PUT', body: JSON.stringify(body) }, true),
-  createAdminProduct: (body: { brand: string; name: string; slug: string; description: string; ingredients?: string; imageUrl: string; tag: string; categoryId: number | null; priceMinor: number; sku: string; optionName: string; optionValue: string; stock: number }) => request<{ id: number; variantId: number }>('/admin/products', { method: 'POST', body: JSON.stringify(body) }, true),
+  createAdminProduct: (body: { brand: string; name: string; slug: string; description: string; ingredients?: string; imageUrl: string; tag: string; categoryId: number | null; priceMinor: number; optionName: string; optionValue: string; stock: number }) => request<{ id: number; variantId: number; sku: string }>('/admin/products', { method: 'POST', body: JSON.stringify(body) }, true),
   updateAdminProduct: (id: number, body: AdminProductWrite) => request<{ id: number; updated: boolean }>(`/admin/products/${id}`, { method: 'PUT', body: JSON.stringify(body) }, true),
-  addAdminVariant: (id: number, body: AdminVariantWrite) => request<{ variantId: number }>(`/admin/products/${id}/variants`, { method: 'POST', body: JSON.stringify(body) }, true),
+  addAdminVariant: (id: number, body: AdminVariantWrite) => request<{ variantId: number; sku: string }>(`/admin/products/${id}/variants`, { method: 'POST', body: JSON.stringify(body) }, true),
   updateAdminVariant: (productId: number, variantId: number, body: Omit<AdminVariantWrite, 'stock'>) => request<{ variantId: number; sku: string; optionName: string; optionValue: string; priceMinor: number }>(`/admin/products/${productId}/variants/${variantId}`, { method: 'PUT', body: JSON.stringify(body) }, true),
   requestProductImageUpload: (contentType: string) => request<ProductImageUploadAuthorization>('/admin/storage/product-images/upload-url', { method: 'POST', body: JSON.stringify({ contentType }) }, true),
+  importAdminProducts: (rows: CatalogImportRow[]) => request<{ results: CatalogImportResult[] }>('/admin/products/import', { method: 'POST', body: JSON.stringify({ rows }) }, true),
   setProductActive: (id: number, active: boolean) => request<{ id: number; active: boolean }>(`/admin/products/${id}/active`, { method: 'PATCH', body: JSON.stringify({ active }) }, true),
   updateInventory: (variantId: number, quantity: number) => request<{ variantId: number; quantity: number }>(`/admin/inventory/${variantId}`, { method: 'PUT', body: JSON.stringify({ quantity }) }, true),
   adminOrders: () => request<AdminOrder[]>('/admin/orders', {}, true),

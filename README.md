@@ -56,10 +56,13 @@ After deployment, add `https://boutiquebeautyretail.com` to the backend's allowe
 - Registration, sign-in, session refresh, and sign-out use Supabase Auth. The application API provisions the customer profile on the first authenticated request.
 - Basket operations require a signed-in customer and use product variant IDs.
 - Newsletter signups are saved by the backend; no email campaign is sent.
-- Checkout is a placeholder. No payment provider, shipping provider, customer order history, or admin UI is connected.
+- Checkout is a placeholder. No payment provider, shipping provider, or customer order history is connected.
+
+The ADMIN studio includes a catalogue CSV import. It accepts UTF-8 CSV rows with this exact header order: `Slug,name,description,pet,category,price,stock,weight_grams,badge,featured,image_url,image_alt`. It normalizes those rows and posts them to `POST /api/admin/products/import` with the signed-in admin token. `image_url` and `image_alt` are sent together; the results table displays per-row errors, generated numeric SKU/product ID, and the backend-returned cloud image URL. Product and variant create requests also omit SKU; the backend assigns a random 12-digit SKU and returns it. Backend image storage credentials stay server-side. See the backend README's “Staff catalogue CSV import” section for request/response details and deployment configuration.
 
 ## Useful scripts
 
 - `npm run dev` — start the local development server
 - `npm run build` — type-check and create a production build
 - `npm run preview` — serve the production build locally
+- `npm test` — test CSV header and row parsing
