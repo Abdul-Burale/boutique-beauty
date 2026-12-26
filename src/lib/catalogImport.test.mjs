@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mergeCatalogImportResults, parseCatalogCsv, sendCatalogImport } from './catalogImport.js'
+import { mergeCatalogImportResults, parseCatalogCsv, parseCatalogWorksheetXml, sendCatalogImport } from './catalogImport.js'
 
-const header = 'Slug,name,description,pet,category,price,stock,weight_grams,badge,featured,image_url,image_alt'
+const header = 'Slug,name,description,brand,category,price,stock,weight_grams,badge,featured,image_url,image_alt'
 
-test('parses the confirmed UTF-8 template, quoted commas and image fields', () => {
+test('parses the Beauty Store template, quoted commas and image fields', () => {
   const [row] = parseCatalogCsv(`${header}\r\nrose-serum,Rose Serum,"Hydrating, gentle",Muse,serums,19.95,12,50,New,true,https://images.example/rose.png,"Bottle, front"\r\n`)
   assert.equal(row.rowNumber, 2)
   assert.equal(row.description, 'Hydrating, gentle')
@@ -13,9 +13,28 @@ test('parses the confirmed UTF-8 template, quoted commas and image fields', () =
   assert.equal(row.weightGrams, '50')
 })
 
+test('parses and returns the Beauty Store brand field', () => {
+  const [row] = parseCatalogCsv('Slug,name,description,brand,category,price,stock,weight_grams,badge,featured,image_url,image_alt\nrose-serum,Rose Serum,Hydrating,Muse,serums,19.95,12,50,New,true,,')
+  assert.equal(row.brand, 'Muse')
+  assert.equal(row.category, 'serums')
+})
+
+test('parses Excel worksheet cells with shared strings and empty optional values', () => {
+  const headers = ['Slug', 'name', 'description', 'brand', 'category', 'price', 'stock', 'weight_grams', 'badge', 'featured', 'image_url', 'image_alt']
+  const headerCells = headers.map((_, index) => `<c r="${String.fromCharCode(65 + index)}1" t="s"><v>${index}</v></c>`).join('')
+  const rowCells = '<c r="A2" t="s"><v>12</v></c><c r="B2" t="s"><v>13</v></c><c r="C2" t="inlineStr"><is><t>Hydrating &amp; gentle</t></is></c><c r="D2" t="s"><v>14</v></c><c r="E2" t="s"><v>15</v></c><c r="F2"><v>19.95</v></c><c r="G2"><v>12</v></c>'
+  const strings = [...headers, 'rose-serum', 'Rose Serum', 'Muse', 'serums']
+  const rows = parseCatalogWorksheetXml(`<worksheet><sheetData><row r="1">${headerCells}</row><row r="2">${rowCells}</row></sheetData></worksheet>`, strings)
+  assert.equal(rows.length, 1)
+  assert.equal(rows[0].rowNumber, 2)
+  assert.equal(rows[0].brand, 'Muse')
+  assert.equal(rows[0].description, 'Hydrating & gentle')
+  assert.equal(rows[0].price, '19.95')
+})
+
 test('rejects changed or reordered headers and malformed row widths', () => {
-  assert.throws(() => parseCatalogCsv(`${header.replace('pet', 'brand')}\n`), /headers must be exactly/)
-  assert.throws(() => parseCatalogCsv(`${header.replace('Slug,', ' Slug,')}\n`), /headers must be exactly/)
+  assert.throws(() => parseCatalogCsv(`${header.replace('brand', 'animalType')}\n`), /headers must be exactly/)
+  assert.throws(() => parseCatalogCsv(`${header.replace('Slug,name', 'name,Slug')}\n`), /headers must be exactly/)
   assert.throws(() => parseCatalogCsv(`${header}\nrose-serum,Rose Serum\n`), /expected 12/)
 })
 

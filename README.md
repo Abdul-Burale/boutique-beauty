@@ -58,11 +58,11 @@ After deployment, add `https://boutiquebeautyretail.com` to the backend's allowe
 - Newsletter signups are saved by the backend; no email campaign is sent.
 - Checkout is a placeholder. No payment provider, shipping provider, or customer order history is connected.
 
-The ADMIN studio includes a catalogue CSV import. It accepts UTF-8 CSV rows with this exact header order: `Slug,name,description,pet,category,price,stock,weight_grams,badge,featured,image_url,image_alt`. It normalizes those rows and posts them to `POST /api/admin/products/import` with the signed-in admin token. `image_url` and `image_alt` are sent together; the results table displays per-row errors, generated numeric SKU/product ID, and the backend-returned cloud image URL. Product and variant create requests also omit SKU; the backend assigns a random 12-digit SKU and returns it. Backend image storage credentials stay server-side. See the backend README's “Staff catalogue CSV import” section for request/response details and deployment configuration.
+The ADMIN studio includes a catalogue import for UTF-8 CSV and Excel `.xlsx` files, up to 500 products. The Beauty Store template uses this header order: `Slug,name,description,brand,category,price,stock,weight_grams,badge,featured,image_url,image_alt`. Category values should be an active category name or slug; the admin screen shows the current category names and slugs returned by the API. Imported rows are posted to `POST /api/admin/products/import` with the signed-in admin token. `image_url` and `image_alt` are sent together; the results table displays per-row errors, generated numeric SKU/product ID, and the backend-returned cloud image URL. Product and variant create requests also omit SKU; the backend assigns a random 12-digit SKU and returns it. Backend image storage credentials stay server-side. See the backend README's “Staff catalogue CSV import” section for request/response details and deployment configuration.
 
 ## Useful scripts
 
 - `npm run dev` — start the local development server
 - `npm run build` — type-check and create a production build
 - `npm run preview` — serve the production build locally
-- `npm test` — test CSV header and row parsing
+- `npm test` — test CSV and Excel worksheet parsing, import result merging, and endpoint submission

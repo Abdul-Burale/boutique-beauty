@@ -55,7 +55,7 @@ export type AdminVariantWrite = { optionName: string; optionValue: string; price
 export type AdminOrder = { id: number; customerId: number; email: string; status: string; subtotalMinor: number; currency: string; createdAt: string }
 export type AdminProductWrite = { brand: string; name: string; slug: string; description: string; ingredients?: string; imageUrl: string; tag: string; categoryId: number | null }
 export type ProductImageUploadAuthorization = { bucket: string; path: string; contentType: string; signedUrl: string; token: string; publicUrl: string; expiresInSeconds: number }
-export type CatalogImportRow = { rowNumber: number; slug: string; name: string; description: string; pet: string; category: string; price: string; stock: string; weightGrams: string; badge: string; featured: string; imageUrl: string; imageAlt: string }
+export type CatalogImportRow = { rowNumber: number; slug: string; name: string; description: string; brand: string; category: string; price: string; stock: string; weightGrams: string; badge: string; featured: string; imageUrl: string; imageAlt: string }
 export type CatalogImportResult = { rowNumber: number; status: 'success' | 'failure'; sku: string | null; productId: number | null; imageUrl: string | null; errors: { field: string; code: string; message: string }[] }
 
 async function request<T>(path: string, init: RequestInit = {}, authenticated = false): Promise<T> {
@@ -82,7 +82,7 @@ async function request<T>(path: string, init: RequestInit = {}, authenticated = 
     } catch { /* response had no JSON error body */ }
     if (response.status === 401 && authenticated) message = 'Your sign-in session is missing or has expired. Sign in again to continue.'
     else if (response.status === 401) message = 'The public catalogue request was rejected by the shop API. Check that the frontend API URL points to the current backend and that catalog routes are public.'
-    if (response.status === 403) message = 'You are signed in, but your account does not have permission for this action.'
+    if (response.status === 403) message = 'Your account is signed in, but its backend profile does not have the ADMIN role required for this action.'
     throw Object.assign(new Error(message), { status: response.status }) as ApiError
   }
   if (response.status === 204) return undefined as T
